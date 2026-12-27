@@ -16,4 +16,4 @@ const start=b=>{if(b&&!b.dataset.on){b.dataset.on=1;diBoard(b,b.dataset.src).cat
 document.querySelectorAll('.pick').forEach(p=>{const bs=[...p.children];const show=b=>{bs.forEach(x=>{const on=x===b;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;const q=document.getElementById(x.getAttribute('aria-controls'));q.hidden=!on;if(on)start(q.querySelector('.boardbox'))})};
  bs.forEach((b,i)=>{b.onclick=()=>show(b);b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=bs[(i+d+bs.length)%bs.length];n.focus();show(n)}}})});
 document.querySelectorAll('.boardbox[data-auto]').forEach(b=>new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();start(b)}}).observe(b));
-document.querySelectorAll('.frame .btn').forEach(b=>b.onclick=()=>{const f=document.createElement('iframe');f.src=b.dataset.src;f.title=b.dataset.title;b.parentElement.replaceChildren(f)});
+document.querySelectorAll('.frame .btn').forEach(b=>b.onclick=()=>{if(innerWidth<800){location.href=b.dataset.src;return}const f=document.createElement('iframe');f.src=b.dataset.src;f.title=b.dataset.title;b.parentElement.replaceChildren(f)});
