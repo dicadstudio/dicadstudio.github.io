@@ -75,7 +75,7 @@ function three(body){const w=el('div',{id:'three'}),t=el('div',{className:'tools
 const mul=(a,b)=>{const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)o[j*4+i]+=a[k*4+i]*b[j*4+k];return o};
 // one canvas for the whole page: it moves to the place that shows 3D
 let VIEW=null;
-function viewer(box,o){try{if(!VIEW)VIEW=scene()}catch(e){box.append(el('p',{style:'padding:60px 20px',textContent:'3D is not available in this browser: '+e.message}));return}
+function viewer(box,o){try{if(!VIEW)VIEW=scene()}catch(e){box.append(el('p',{style:'padding:60px 20px',textContent:'Your browser has switched 3D off ('+e.message+'). Close all its windows, open it again and reload this page. If that does not help, turn on graphics acceleration in the browser settings. / Браузърът е изключил 3D. Затвори всичките му прозорци, пусни го пак и отвори страницата отново.'}));return}
  VIEW.o=Object.assign({cam,sees:()=>true,only:null,lit:null,litBoard:null,explode:false,box:null,pick:null},o);if(VIEW.c.parentNode!==box)box.prepend(VIEW.c);drawScene=VIEW.draw;VIEW.draw()}
 function boxOf(ids){const lo=[1e18,1e18,1e18],hi=[-1e18,-1e18,-1e18],add=(b,o)=>{for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],b[k]);hi[k]=Math.max(hi[k],b[k]+b[k+3])}};if(!ids)return null;
  for(const b of [...D.boards,...(D.skins||[])]){if(!b.runs){ids.has(b.id)&&add(b.box);continue}const hit=b.runs.filter(r=>ids.has(r[0]));if(!hit.length)continue;if(hit.length===b.runs.length){add(b.box);continue}const P=new Float32Array(BIN,b.mesh[0],b.mesh[1]/4);for(const r of hit)for(let i=r[1]*3;i<(r[1]+r[2])*3;i+=3)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],P[i+k]);hi[k]=Math.max(hi[k],P[i+k])}}
