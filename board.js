@@ -41,11 +41,11 @@ function painter(c,make){const g=c.getContext('2d');if(!g)return null;const phon
 // 3D view of the inlay board: drag to turn, wheel to zoom, slider lifts the plugs out of their pockets.
 async function diBoard(box,url){
  const canvas=box.querySelector('canvas'),lift=box.querySelector('input[type=range]');
- if(!window.DI_BOARD)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=url;s.onload=ok;s.onerror=no;document.head.append(s)});const d=window.DI_BOARD,[L,B,H]=d.size;
- const parts=d.parts.map((q,i)=>({...q,i,pts:new Float32Array(Uint8Array.from(atob(q.data),c=>c.charCodeAt(0)).buffer)}));
+ const all=window.DI_BOARDS=window.DI_BOARDS||{},d=await(all[url]=all[url]||new Promise((ok,no)=>{const s=document.createElement('script');s.src=url;s.onload=()=>ok(window.DI_BOARD);s.onerror=no;document.head.append(s)})),[L,B,H]=d.size;
+ const parts=d.parts.map((q,i)=>({...q,i,pts:(b=>d.step?Float32Array.from(new Uint16Array(b),v=>v*d.step):new Float32Array(b))(Uint8Array.from(atob(q.data),c=>c.charCodeAt(0)).buffer)}));
  let yaw=-.45,pitch=.85,zoom=1;
  const mul=(a,b)=>{const r=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)r[i*4+j]+=b[i*4+k]*a[k*4+j];return r},sun=(()=>{const c=Math.cos(yaw),s=Math.sin(yaw),v=[-.55*c-.5*s,.55*s-.5*c,.95],l=Math.hypot(...v);return v.map(x=>x/l)})();
- const draw=painter(canvas,(W,Q)=>{const up=+lift.value,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),asp=W/Q,D=1100,f=5.6*zoom*Math.min(1,asp/1.5),high=up*70,near=100,far=3000,right=[cy,-sy,0],top=[sy*sp,cy*sp,cp],eye=[-sy*cp,-cy*cp,sp],mid=[L/2,B/2,H/2+high];
+ const draw=painter(canvas,(W,Q)=>{const up=+lift.value,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),asp=W/Q,D=1100,f=5.6*zoom*(L>400?450/Math.hypot(L,B):1)*Math.min(1,asp/1.5),high=up*70,near=100,far=3000,right=[cy,-sy,0],top=[sy*sp,cy*sp,cp],eye=[-sy*cp,-cy*cp,sp],mid=[L/2,B/2,H/2+high];
   const T=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,-L/2,-B/2,-H/2-high,1]),R=new Float32Array([cy,sy*sp,-sy*cp,0,-sy,cy*sp,-cy*cp,0,0,cp,sp,0,0,0,-D,1]),P=new Float32Array([f/asp,0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0]);
   return{m:mul(P,mul(R,T)),list:parts.map(q=>({a:q.pts,from:0,count:q.n,M:new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,q.lift*up*28,1]),color:q.color,mat:'wood',tile:420,axis:[1,0,0],seed:q.i+1})),persp:[near,far],at:eye.map((e,i)=>e*D+mid[i]),eye,right,up:top,sun,mid,size:Math.hypot(L,B,H+up*140)*.56,ground:0,bg:null,indoor:1}});
  if(!draw){box.classList.add('no3d');return}
