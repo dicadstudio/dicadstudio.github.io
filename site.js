@@ -1,7 +1,7 @@
 // Clips play only while they are on screen; the dial on the left follows the feature you read.
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const head=document.querySelector('header');new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',head.offsetHeight+'px')).observe(head);
-const clips=[...document.querySelectorAll('video')];
+const clips=[...document.querySelectorAll('video:not(.film)')];
 const see=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!calm&&!v.dataset.stop)v.play().catch(()=>{})}else v.pause()}),{threshold:.35});
 clips.forEach(v=>{see.observe(v);const b=v.parentElement.querySelector('.pp');if(!b)return;
  const mark=()=>{b.textContent=v.paused?'▶':'❚❚';b.classList.toggle('show',v.paused);b.setAttribute('aria-label',v.paused?b.dataset.play:b.dataset.pause)};
